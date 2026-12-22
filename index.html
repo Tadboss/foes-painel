@@ -126,7 +126,12 @@ html, body { margin: 0; background: #0E0E0F; }
       </div>
       <div class="rv-col">
         <div class="rv-col-head"><span class="rv-pip"></span><h3>Aguardando o cliente</h3><span class="rv-col-n" data-n="cliente">—</span></div>
-        <div class="rv-list" data-col="cliente"></div>
+        <div class="rv-tabs" role="tablist" aria-label="Aguardando o cliente">
+          <button class="rv-tab" type="button" role="tab" aria-selected="true" data-tab="cliente-capa">Capa <span data-n="cliente_capa">—</span></button>
+          <button class="rv-tab" type="button" role="tab" aria-selected="false" data-tab="cliente-mod">Módulos <span data-n="cliente_mod">—</span></button>
+        </div>
+        <div class="rv-list" data-col="cliente-capa" data-panel="cliente-capa"></div>
+        <div class="rv-list" data-col="cliente-mod" data-panel="cliente-mod" hidden></div>
       </div>
       <div class="rv-col">
         <div class="rv-col-head"><span class="rv-pip ok"></span><h3>Entregue</h3><span class="rv-col-n" data-n="entregue">—</span></div>
@@ -158,7 +163,7 @@ html, body { margin: 0; background: #0E0E0F; }
 (() => {
   const experts = JSON.parse(document.getElementById('dados').textContent).rows;
   const STATUS = ['Capa em produção', 'Capa em ajuste final', 'Capa aguardando aprovação da FOES', 'Capa aguardando aprovação do cliente', 'Módulos em produção', 'Módulos em ajuste final', 'Módulos aguardando aprovação da FOES', 'Módulos aguardando aprovação do cliente', 'Entregue'];
-  const coluna = (e) => (e === 0 || e === 1 || e === 4 || e === 5) ? 'producao' : e === 2 ? 'foes-capa' : e === 6 ? 'foes-mod' : (e === 3 || e === 7) ? 'cliente' : 'entregue';
+  const coluna = (e) => (e === 0 || e === 1 || e === 4 || e === 5) ? 'producao' : e === 2 ? 'foes-capa' : e === 6 ? 'foes-mod' : e === 3 ? 'cliente-capa' : e === 7 ? 'cliente-mod' : 'entregue';
   const data = (v) => { if (!v) return ''; const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1].slice(2)}` : String(v); };
   const conta = (f) => experts.filter(f).length;
   const porCol = (c) => conta((r) => coluna(+r.etapa) === c);
@@ -170,9 +175,10 @@ html, body { margin: 0; background: #0E0E0F; }
     capas_cliente: conta((r) => r.capa_cliente === true),
     modulos_entregues: conta((r) => r.modulos_entregues === true),
     producao: porCol('producao'), foes_capa: porCol('foes-capa'), foes_mod: porCol('foes-mod'),
-    cliente: porCol('cliente'), entregue: porCol('entregue'),
+    cliente_capa: porCol('cliente-capa'), cliente_mod: porCol('cliente-mod'), entregue: porCol('entregue'),
   };
   n.foes = n.foes_capa + n.foes_mod;
+  n.cliente = n.cliente_capa + n.cliente_mod;
   document.getElementById('atualizado').textContent = datas.length ? data(datas[datas.length - 1]) : '—';
   document.querySelectorAll('[data-n]').forEach((el) => { el.textContent = n[el.dataset.n]; });
   document.querySelectorAll('[data-bar]').forEach((el) => {
